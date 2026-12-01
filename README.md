@@ -1,2 +1,21 @@
 # CircuitLowerBoundsSurvey
-Expository notes and Lean formalization of Range Avoidance reductions and circuit lower bounds (S₂E, affine dispersers, Korten equivalences). Author: Benjamin Stanley Frohman. Apache 2.0.
+
+Expository notes and a Lean 4 model of the Range Avoidance reduction to circuit lower bounds.
+Author: Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718). Lean code: Apache-2.0.
+
+* `paper/RangeAvoidanceSurvey.tex`: the note "Range Avoidance and Frontier Circuit Lower Bounds".
+  It records results of Chen–Hirahara–Ren and Li (STOC 2024) and Korten; it proves nothing new
+  about complexity classes.
+* `RangeAvoidance/Reduction.lean`: a finite combinatorial model of Section 1. It proves, with no
+  `sorry` and no axioms beyond `propext`, `Classical.choice`, `Quot.sound`:
+  * `S2E_circuit_lower_bound`: for `n ≥ 16` and `s = ⌊2^n/(2n)⌋` there is a truth-table generator
+    `G_n : {0,1}^m → {0,1}^(2^n)` with `m < 2^n` whose range is exactly the truth tables of
+    size-`s` circuits, and for every Avoid solver `A`, `A(G_n)` is the truth table of no size-`s`
+    circuit;
+  * `poly_encoding_exists`, `NP_circuit_lower_bound_from_succinct_avoid`: the succinct analogue
+    for circuits of size `n^k`.
+  Uniformity, running time, `FS₂P`, `S₂E`, `NP` and `P/poly` are not modelled.
+* `RangeAvoidance/Semantics.lean`: proposed semantics lock (draft, not author-approved).
+
+Build: `lake exe cache get && lake build` (toolchain from `lean-toolchain`). The certificate is
+the artifact of the `Kernel certificate` GitHub Actions workflow.
