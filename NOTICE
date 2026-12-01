@@ -1,0 +1,10 @@
+CircuitLowerBoundsSurvey: exposition of Range Avoidance reductions and a Lean 4 model of the
+truth-table diagonalization
+Copyright (c) 2026 Benjamin Stanley Frohman
+
+This product was created by Benjamin Stanley Frohman
+(ORCID https://orcid.org/0009-0006-7068-3718), Independent Researcher, Texas, United States.
+
+The Lean code is licensed under the Apache License, Version 2.0 (see LICENSE).
+If you use this work, please cite it (see CITATION.cff).
+Paper DOI (all versions): 10.5281/zenodo.24715020

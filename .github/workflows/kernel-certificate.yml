@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. Licensed under the Apache License, Version 2.0.
+# Author: Benjamin Stanley Frohman
+#
+# Kernel certificate: real `lake build` with this repository's lean-toolchain, lake-manifest.json
+# and the Mathlib cache. No step is masked. Uploads the full build log, the #print axioms output
+# and lake-manifest.json. Nothing in the certificate is hand-written.
+name: Kernel certificate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel-certificate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Environment and pins
+        run: |
+          set -euo pipefail
+          mkdir -p cert-out
+          cp lake-manifest.json cert-out/lake-manifest.json
+          cp lean-toolchain cert-out/lean-toolchain
+          sha256sum lake-manifest.json lean-toolchain | tee cert-out/pin-hashes.txt
+          {
+            echo "commit: $(git rev-parse HEAD)"
+            echo "lean-toolchain: $(cat lean-toolchain)"
+            echo "lean --version: $(lean --version)"
+            echo "lake --version: $(lake --version)"
+            echo "lake_manifest_sha256: $(sha256sum lake-manifest.json | awk '{print $1}')"
+            echo "date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } | tee cert-out/environment.txt
+      - name: Source scan (sorry / admit / native_decide / axiom)
+        run: |
+          set -o pipefail
+          python3 scripts/check_sources.py 2>&1 | tee cert-out/source-scan.txt
+      - name: Get Mathlib cache
+        run: lake exe cache get
+      - name: lake build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee cert-out/build.log
+      - name: Guard lake-manifest.json against drift
+        run: git diff --exit-code -- lake-manifest.json
+      - name: Full build log scan (every line, no exclusions)
+        run: |
+          set -euo pipefail
+          if grep -nE "declaration uses '?sorry'?" cert-out/build.log; then
+            echo "FAIL: the build log reports a declaration that uses sorry" | tee cert-out/build-scan.txt; exit 1
+          fi
+          if grep -nE "^error|: error" cert-out/build.log; then
+            echo "FAIL: the build log reports an error" | tee cert-out/build-scan.txt; exit 1
+          fi
+          grep -q "Build completed successfully" cert-out/build.log
+          echo "PASS: $(wc -l < cert-out/build.log) log lines scanned; 0 'declaration uses sorry', 0 errors" | tee cert-out/build-scan.txt
+      - name: '#print axioms'
+        run: |
+          set -o pipefail
+          lake env lean scripts/Axioms.lean 2>&1 | tee cert-out/axioms.raw.txt
+          python3 scripts/check_axioms.py scripts/Axioms.lean cert-out/axioms.raw.txt | tee cert-out/axioms.txt
+      - name: Upload certificate files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-certificate
+          path: cert-out/

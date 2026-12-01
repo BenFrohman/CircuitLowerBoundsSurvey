@@ -1,0 +1,200 @@
+/-
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+Released under the Apache License, Version 2.0.
+Authors: Benjamin Stanley Frohman
+-/
+import Mathlib.Data.Fin.Basic
+import Mathlib.Data.BitVec
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic
+
+namespace RangeAvoidanceReduction
+
+structure Circuit (n s : ℕ) where
+  gateType : Fin s → Fin 16
+  left     : Fin s → Fin (n + s)
+  right    : Fin s → Fin (n + s)
+  deriving DecidableEq
+
+instance (n s : ℕ) : Fintype (Circuit n s) where
+  elems := (Finset.univ ×ˢ (Finset.univ ×ˢ Finset.univ)).map
+    ⟨fun ⟨gt, l, r⟩ => ⟨gt, l, r⟩,
+     fun ⟨_, _, _⟩ ⟨_, _, _⟩ h => by cases h; rfl⟩
+  complete c := by
+    simp only [Finset.mem_map, Finset.mem_product, Finset.mem_univ, true_and,
+      Function.Embedding.coeFn_mk]
+    exact ⟨(c.gateType, c.left, c.right), rfl⟩
+
+def evalGateOp (op : Fin 16) (b1 b2 : Bool) : Bool :=
+  let idx := (if b1 then 2 else 0) + (if b2 then 1 else 0)
+  op.val.testBit idx
+
+def evalWire {n s : ℕ} (C : Circuit n s) (x : BitVec n) : (k : ℕ) → k ≤ n + s → Bool
+  | 0, _ => false
+  | k + 1, hk =>
+    if hlt : k < n then
+      x.getLsbD k
+    else
+      let gIdx : Fin s := ⟨k - n, by omega⟩
+      have hkpos : 0 < k := by omega
+      let lIdx := (C.left gIdx).val % k
+      let rIdx := (C.right gIdx).val % k
+      let b1 := evalWire C x lIdx (by omega)
+      let b2 := evalWire C x rIdx (by omega)
+      evalGateOp (C.gateType gIdx) b1 b2
+
+def eval {n s : ℕ} (C : Circuit n s) (x : BitVec n) : Bool :=
+  evalWire C x (n + s) (le_refl _)
+
+lemma circuit_card_bound (n s : ℕ) :
+    Fintype.card (Circuit n s) ≤ (16 * (n + s) ^ 2) ^ s := by
+  have h_eq : Fintype.card (Circuit n s) =
+      Fintype.card ((Fin s → Fin 16) × (Fin s → Fin (n + s)) × (Fin s → Fin (n + s))) := by
+    refine Fintype.card_congr ⟨fun c => (c.gateType, c.left, c.right),
+      fun ⟨gt, l, r⟩ => ⟨gt, l, r⟩, fun _ => rfl, fun ⟨_, _, _⟩ => rfl⟩
+  rw [h_eq, Fintype.card_prod, Fintype.card_prod,
+      Fintype.card_pi, Fintype.card_pi, Fintype.card_pi]
+  simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  calc 16 ^ s * ((n + s) ^ s * (n + s) ^ s)
+      = 16 ^ s * ((n + s) ^ 2) ^ s := by rw [← pow_mul, mul_two, pow_add]
+    _ = (16 * (n + s) ^ 2) ^ s := by rw [mul_pow]
+
+lemma encoding_exists (n : ℕ) (hn : 5 ≤ n) :
+    ∃ m : ℕ, m < 2 ^ n ∧
+      ∃ encode : Circuit n (2 ^ n / (3 * n)) → BitVec m,
+        Function.Injective encode := by
+  let s := 2 ^ n / (3 * n)
+  let m := (2 * n + 4) * s
+  have h3n_pos : 0 < 3 * n := by omega
+  have hm_lt : m < 2 ^ n := by
+    have hmul : 3 * n * s ≤ 2 ^ n := Nat.mul_div_le (2 ^ n) (3 * n)
+    have hs_pos : 0 < s := by
+      rw [Nat.div_pos_iff]
+      refine ⟨h3n_pos, ?_⟩
+      induction n, hn using Nat.le_induction with
+      | base => norm_num
+      | succ k hk ih => rw [pow_succ']; omega
+    have hlt : 2 * n + 4 < 3 * n := by omega
+    dsimp [m]
+    nlinarith
+  refine ⟨m, hm_lt, ?_⟩
+  have hns_le : n + s ≤ 2 ^ n := by
+    have hs1 : s ≤ 2 ^ (n - 1) := by
+      rw [Nat.div_le_iff_le_mul_add_pred h3n_pos]
+      have : 2 ^ n = 2 * 2 ^ (n - 1) := by
+        cases n with | zero => omega | succ k => simp [pow_succ']
+      nlinarith [Nat.two_pow_pos (n - 1)]
+    have hn1 : n ≤ 2 ^ (n - 1) := by
+      have : n - 1 < 2 ^ (n - 1) := Nat.lt_two_pow_self
+      omega
+    have : 2 ^ (n - 1) + 2 ^ (n - 1) = 2 ^ n := by
+      cases n with | zero => omega | succ k => simp [pow_succ']; ring
+    omega
+  have hcard_le : Fintype.card (Circuit n s) ≤ Fintype.card (BitVec m) := by
+    rw [Fintype.card_bitvec]
+    have hbase : 16 * (n + s) ^ 2 ≤ 2 ^ (2 * n + 4) := by
+      calc 16 * (n + s) ^ 2
+          ≤ 16 * (2 ^ n) ^ 2 := by gcongr
+        _ = 2 ^ 4 * 2 ^ (2 * n) := by rw [← pow_mul]; norm_num; ring_nf
+        _ = 2 ^ (2 * n + 4) := by rw [← pow_add]; ring_nf
+    calc Fintype.card (Circuit n s)
+        ≤ (16 * (n + s) ^ 2) ^ s := circuit_card_bound n s
+      _ ≤ (2 ^ (2 * n + 4)) ^ s := Nat.pow_le_pow_left hbase s
+      _ = 2 ^ m := by rw [← pow_mul]
+  obtain ⟨emb⟩ := Function.Embedding.nonempty_of_card_le hcard_le
+  exact ⟨emb, emb.injective⟩
+
+def TTGen {s : ℕ} (n m : ℕ) (decode : BitVec m → Circuit n s) :
+    BitVec m → BitVec (2 ^ n) :=
+  fun enc =>
+    let C := decode enc
+    BitVec.ofFn (fun i => eval C (BitVec.ofFin i))
+
+structure AvoidSolver where
+  A : {m N : ℕ} → (BitVec m → BitVec N) → BitVec N
+  correct : ∀ {m N} (f : BitVec m → BitVec N), m < N → A f ∉ Set.range f
+
+noncomputable def instanceData (n : ℕ) (hn : 5 ≤ n) :
+    Σ' (m : ℕ) (hm : m < 2 ^ n)
+       (encode : Circuit n (2 ^ n / (3 * n)) → BitVec m)
+       (decode : BitVec m → Circuit n (2 ^ n / (3 * n))),
+       ∀ C, decode (encode C) = C := by
+  obtain ⟨m, hm, encode, hInj⟩ := encoding_exists n hn
+  have hNonempty : Nonempty (Circuit n (2 ^ n / (3 * n))) :=
+    ⟨⟨fun _ => 0, fun _ => ⟨0, by omega⟩, fun _ => ⟨0, by omega⟩⟩⟩
+  let decode := Function.invFun encode
+  exact ⟨m, hm, encode, decode, Function.leftInverse_invFun hInj⟩
+
+noncomputable def hardLanguage (solver : AvoidSolver) (n : ℕ) (hn : 5 ≤ n) :
+    BitVec n → Bool :=
+  let ⟨m, _, _, decode, _⟩ := instanceData n hn
+  let y := solver.A (TTGen n m decode)
+  fun x => y.getLsbD x.toNat
+
+theorem S2E_circuit_lower_bound (solver : AvoidSolver) (n : ℕ) (hn : 5 ≤ n) :
+    ¬ ∃ C : Circuit n (2 ^ n / (3 * n)),
+      ∀ x, eval C x = hardLanguage solver n hn x := by
+  intro ⟨C, hC⟩
+  dsimp [hardLanguage] at hC
+  rcases instanceData n hn with ⟨m, hm, encode, decode, hLeftInv⟩
+  dsimp at hC
+  have hTT : TTGen n m decode (encode C) = solver.A (TTGen n m decode) := by
+    ext i hi
+    simp only [TTGen, hLeftInv, BitVec.getLsbD_ofFn, dif_pos hi]
+    rw [hC (BitVec.ofFin ⟨i, hi⟩)]
+    simp [BitVec.toNat_ofFin]
+  exact solver.correct (TTGen n m decode) hm ⟨encode C, hTT⟩
+
+end RangeAvoidanceReduction
+
+namespace SuccinctRangeAvoidance
+
+open RangeAvoidanceReduction
+
+def expandSuccinct {m n : ℕ} (g : BitVec m → BitVec n → Bool) :
+    BitVec m → BitVec (2 ^ n) :=
+  fun enc => BitVec.ofFn (fun i => g enc (BitVec.ofFin i))
+
+structure SuccinctAvoidSolver where
+  A : {m n : ℕ} → (BitVec m → BitVec n → Bool) → BitVec (2 ^ n)
+  correct : ∀ {m n} (g : BitVec m → BitVec n → Bool),
+    m < 2 ^ n → A g ∉ Set.range (expandSuccinct g)
+
+def succinctTTGen {s : ℕ} (n m : ℕ) (decode : BitVec m → Circuit n s) :
+    BitVec m → BitVec n → Bool :=
+  fun enc x => eval (decode enc) x
+
+lemma poly_encoding_exists (k : ℕ) :
+    ∃ n₀ : ℕ, ∀ n ≥ n₀,
+      ∃ m : ℕ, m < 2 ^ n ∧
+        ∃ encode : Circuit n (n ^ k) → BitVec m,
+          Function.Injective encode := by
+  sorry
+
+theorem NP_circuit_lower_bound_from_succinct_avoid
+    (solver : SuccinctAvoidSolver) (k : ℕ) :
+    ∃ n₀ : ℕ, ∀ n ≥ n₀,
+      let ⟨m, hm, encode, _⟩ := (poly_encoding_exists k).choose_spec n ‹n ≥ n₀›
+      let decode := Function.invFun encode
+      let y := solver.A (succinctTTGen n m decode)
+      let L : BitVec n → Bool := fun x => y.getLsbD x.toNat
+      ¬ ∃ C : Circuit n (n ^ k), ∀ x, eval C x = L x := by
+  obtain ⟨n₀, hn₀⟩ := poly_encoding_exists k
+  refine ⟨n₀, fun n hn => ?_⟩
+  rcases hn₀ n hn with ⟨m, hm, encode, hInj⟩
+  have hNonempty : Nonempty (Circuit n (n ^ k)) :=
+    ⟨⟨fun _ => 0, fun _ => ⟨0, by omega⟩, fun _ => ⟨0, by omega⟩⟩⟩
+  let decode := Function.invFun encode
+  have hLeftInv : ∀ C, decode (encode C) = C := Function.leftInverse_invFun hInj
+  intro ⟨C, hC⟩
+  have hTT : expandSuccinct (succinctTTGen n m decode) (encode C) =
+      solver.A (succinctTTGen n m decode) := by
+    ext i hi
+    simp only [expandSuccinct, succinctTTGen, hLeftInv, BitVec.getLsbD_ofFn, dif_pos hi]
+    rw [hC (BitVec.ofFin ⟨i, hi⟩)]
+    simp [BitVec.toNat_ofFin]
+  exact solver.correct (succinctTTGen n m decode) hm ⟨encode C, hTT⟩
+
+end SuccinctRangeAvoidance

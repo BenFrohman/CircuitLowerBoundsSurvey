@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Range Avoidance and Frontier Circuit Lower Bounds}
+\author{Benjamin Stanley Frohman}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.\\
+Released under the Apache License, Version 2.0.
+
+\begin{abstract}
+We record the recent unconditional circuit lower bound
+\(\mathrm{S}_2\mathrm{E}\not\subseteq\mathrm{SIZE}[2^n/n]\) obtained from single-valued Range Avoidance,
+and locate precisely the algorithmic and representational gaps that still separate this result
+from the central open problems for \(\mathrm{NP}\) and \(\mathrm{NEXP}\).
+\end{abstract}
+
+\section{Reduction from single-valued Range Avoidance}
+
+Given a single-valued algorithm \(A\in\mathrm{FS}_2\mathrm{P}\) for the total search problem \(\mathrm{Avoid}\)
+(Chen–Hirahara–Ren, Li; STOC 2024), the following diagonalization produces a hard language in \(\mathrm{S}_2\mathrm{E}\).
+
+\begin{enumerate}
+\item For each sufficiently large \(n\) let \(N=2^n\) and \(s=\lfloor 2^n/(2n)\rfloor\).
+  There exists a circuit \(G_n:\{0,1\}^m\to\{0,1\}^N\) of size \(\mathrm{poly}(N)\) that maps encodings of size-\(s\) circuits to their truth tables, and the encoding length satisfies \(m=O(s\log s)<N\).
+
+\item Since \(m<N\), \(G_n\) is not surjective. The single-valued algorithm returns a unique string
+  \(y=A(G_n)\notin\mathrm{Range}(G_n)\). By construction, \(y\) is the truth table of a function that cannot be computed by any circuit of size \(s=\Omega(2^n/n)\).
+
+\item The language \(L\) whose characteristic sequence at length \(n\) is \(y\) lies in \(\mathrm{S}_2\mathrm{E}\),
+  because evaluating the single-valued \(\mathrm{FS}_2\mathrm{P}\) algorithm on an input of size \(\mathrm{poly}(2^n)\) is possible in \(\mathrm{S}_2\mathrm{E}\).
+\end{enumerate}
+
+Consequently
+\[
+\mathrm{S}_2\mathrm{E}\not\subseteq\mathrm{SIZE}[2^n/n]
+\]
+for all sufficiently large \(n\). The same argument yields almost-everywhere lower bounds for
+\(\Sigma_2\mathrm{E}\cap\Pi_2\mathrm{E}\) and \(\mathrm{ZPE}^{\mathrm{NP}}\).
+
+\section{Precise barriers for \(\mathrm{NP}\) and \(\mathrm{NEXP}\)}
+
+\subsection{Succinct versus non-succinct Avoidance}
+An \(\mathrm{FNP}\) algorithm for the explicit truth-table generator \(G_n\) (input length \(N=2^n\)) places a hard function in \(\mathrm{NE}\) and therefore separates \(\mathrm{NEXP}\) from \(\mathrm{P}/\mathrm{poly}\).  
+To separate \(\mathrm{NP}\) from \(\mathrm{P}/\mathrm{poly}\) one needs an algorithm for \emph{succinct} Range Avoidance, in which the generator itself is presented as a circuit of size \(\mathrm{poly}(n)\).
+
+\subsection{Korten’s equivalences}
+Korten’s theorem equates the existence of an \(\mathrm{FP}^{\mathrm{NP}}\) algorithm for (general) Avoid with the lower bound
+\[
+\mathrm{E}^{\mathrm{NP}}\not\subseteq\mathrm{SIZE}[2^{\Omega(n)}].
+\]
+A multi-valued \(\mathrm{FNP}\) algorithm already implies \(\mathrm{NEXP}\not\subseteq\mathrm{P}/\mathrm{poly}\); a single-valued algorithm additionally places the hard function in \(\mathrm{NE}\cap\mathrm{coNE}\), giving
+\[
+\mathrm{NE}\cap\mathrm{coNE}\not\subseteq\mathrm{SIZE}[2^n/n]
+\]
+almost everywhere.
+
+\subsection{Weak circuit classes}
+Even the statement \(\mathrm{NP}\not\subseteq\mathrm{AC}^0[6]\) remains open. Existing separations reach only \(\mathrm{NEXP}\) or \(\mathrm{NQP}\).
+
+\section{Open questions}
+
+\begin{enumerate}
+\item Does succinct Range Avoidance admit an \(\mathrm{FNP}\) algorithm?  
+  An affirmative answer separates \(\mathrm{NP}\) from \(\mathrm{P}/\mathrm{poly}\).
+
+\item Does the existing single-valued \(\mathrm{S}_2\mathrm{P}\) algorithm for Avoid admit a derandomization to \(\mathrm{FP}^{\mathrm{NP}}\) (or lower)?  
+  An affirmative answer places a maximum circuit lower bound inside \(\mathrm{E}\) or \(\mathrm{NE}\).
+
+\item Is there an explicit language in \(\mathrm{NP}\) that requires unrestricted circuits of size \(n^{1+\varepsilon}\), or even \(\mathrm{AC}^0[6]\) circuits of size \(n^{1+\varepsilon}\)?
+\end{enumerate}
+
+These three questions are open. The reduction of Section 1 and the equivalences of Section 2 locate the exact gaps; they do not close them.
+
+\end{document}
