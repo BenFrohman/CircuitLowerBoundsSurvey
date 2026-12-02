@@ -3,15 +3,17 @@
 \usepackage{hyperref}
 
 \title{Range Avoidance and Frontier Circuit Lower Bounds}
-\author{Benjamin Stanley Frohman}
-\date{2026}
+\author{Benjamin Stanley Frohman\\ \small Independent Researcher, Texas, United States\\ \small ORCID 0009-0006-7068-3718}
+\date{Version 1.0.1, 2 December 2026 (Texas)}
 
+\sloppy
 \begin{document}
 \maketitle
 
 \noindent
-Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.\\
-Released under the Apache License, Version 2.0.
+Copyright (c) 2026 Benjamin Stanley Frohman.\\
+This paper is released under the Creative Commons Attribution 4.0 International License (CC~BY~4.0); the Lean code is released under the Apache License 2.0.\\
+DOI \href{https://doi.org/10.5281/zenodo.24730554}{10.5281/zenodo.24730554}.
 
 \begin{abstract}
 We record the recent unconditional circuit lower bound
@@ -24,6 +26,7 @@ from the central open problems for \(\mathrm{NP}\) and \(\mathrm{NEXP}\).
 
 Given a single-valued algorithm \(A\in\mathrm{FS}_2\mathrm{P}\) for the total search problem \(\mathrm{Avoid}\)
 (Chen–Hirahara–Ren, Li; STOC 2024), the following diagonalization produces a hard language in \(\mathrm{S}_2\mathrm{E}\).
+This section summarizes the cited argument; it is not proved in this note. In particular, the circuit size \(\mathrm{poly}(N)\) of \(G_n\) and the encoding bound \(m=O(s\log s)\) in item~1, and the membership of \(L\) in \(\mathrm{S}_2\mathrm{E}\) in item~3, are taken from the cited work and are not formalized. Section~2 states exactly what is machine-checked.
 
 \begin{enumerate}
 \item For each sufficiently large \(n\) let \(N=2^n\) and \(s=\lfloor 2^n/(2n)\rfloor\).
@@ -42,6 +45,36 @@ Consequently
 \]
 for all sufficiently large \(n\). The same argument yields almost-everywhere lower bounds for
 \(\Sigma_2\mathrm{E}\cap\Pi_2\mathrm{E}\) and \(\mathrm{ZPE}^{\mathrm{NP}}\).
+
+\section{Lean 4 model of Section 1}
+
+The finite combinatorial core of Section~1 is formalized in Lean~4 (v4.26.0, Mathlib v4.26.0) in
+\url{https://github.com/BenFrohman/CircuitLowerBoundsSurvey}, commit
+\texttt{8f955f812a8142cef697a56d4f00dfc9b0e466bf}. The official GitHub Actions run 46763236371 on
+that commit builds the library with \texttt{lake build}, finds no \texttt{declaration uses sorry} in the
+full build log, and reports by \texttt{\#print axioms} that all 20 listed theorems depend only on
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+In the model a circuit of size \(s\) on \(n\) inputs has \(s\) gates, each one of the 16 binary Boolean functions applied to two
+wires (inputs or gates); strings of length \(m\) are functions \(\mathrm{Fin}\,m\to\mathrm{Bool}\); an Avoid solver is any function
+\(A\) that, for \(f:\{0,1\}^m\to\{0,1\}^N\) with \(m<N\), returns \(A(f)\notin\mathrm{Range}(f)\).
+\begin{itemize}
+\item \texttt{S2E\_circuit\_lower\_bound}: for every Avoid solver \(A\) and every \(n\ge 16\), with
+  \(s=\lfloor 2^n/(2n)\rfloor\), there are an \(m<2^n\) (the proof takes \(m=2(n-2)s\)) and a surjective decoding of \(\{0,1\}^m\) onto the
+  size-\(s\) circuits whose truth-table generator \(G_n\) has range exactly the truth tables of size-\(s\)
+  circuits, and \(A(G_n)\) is the truth table of no size-\(s\) circuit (items 1--2 of Section~1, with
+  ``sufficiently large'' made explicit as \(n\ge 16\)).
+\item \texttt{poly\_encoding\_exists} and\newline \texttt{NP\_circuit\_lower\_bound\_from\_succinct\_avoid}: for each \(k\),
+  circuits of size \(n^k\) inject into fewer than \(2^n\) bits for all large \(n\); and for every succinct Avoid
+  solver and each \(k\), for all large \(n\) there are an \(m<2^n\) and a surjective decoding of \(\{0,1\}^m\) onto the
+  circuits of size \(n^k\) such that the solver's output on the succinct generator is the truth table of no
+  circuit of size \(n^k\).
+\end{itemize}
+The semantics lock \texttt{RangeAvoidance/Semantics.lean} transcribes these two items directly from the text above and proves \texttt{intended\_correspondence}, their equivalence with the three Lean theorems; the author approved this lock on 2 December 2026 (\texttt{truth-gate.lock.json}).
+Not formalized: uniformity, the size \(\mathrm{poly}(N)\) of \(G_n\), the bound \(m=O(s\log s)\), the classes \(\mathrm{FS}_2\mathrm{P}\), \(\mathrm{S}_2\mathrm{E}\), \(\mathrm{NP}\) and
+\(\mathrm{P}/\mathrm{poly}\) (item~3 of Section~1 and Section~3), and the results of Korten, Chen--Hirahara--Ren and Li,
+which are cited. The model is a statement about every solver, of any complexity; it is not a
+proof of any complexity-class separation.
 
 \section{Precise barriers for \(\mathrm{NP}\) and \(\mathrm{NEXP}\)}
 
@@ -75,6 +108,6 @@ Even the statement \(\mathrm{NP}\not\subseteq\mathrm{AC}^0[6]\) remains open. Ex
 \item Is there an explicit language in \(\mathrm{NP}\) that requires unrestricted circuits of size \(n^{1+\varepsilon}\), or even \(\mathrm{AC}^0[6]\) circuits of size \(n^{1+\varepsilon}\)?
 \end{enumerate}
 
-These three questions are open. The reduction of Section 1 and the equivalences of Section 2 locate the exact gaps; they do not close them.
+These three questions are open. The reduction of Section 1 and the equivalences of Section 3 locate the exact gaps; they do not close them.
 
 \end{document}

@@ -15,7 +15,7 @@ Author: Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718). Lean code: Apache-
   * `poly_encoding_exists`, `NP_circuit_lower_bound_from_succinct_avoid`: the succinct analogue
     for circuits of size `n^k`.
   Uniformity, running time, `FS₂P`, `S₂E`, `NP` and `P/poly` are not modelled.
-* `RangeAvoidance/Semantics.lean`: proposed semantics lock (draft, not author-approved).
+* `RangeAvoidance/Semantics.lean`: semantics lock for the two items of Section 2 of the paper (version 1.0.1, `paper/RangeAvoidanceSurvey.tex`), approved by the author on 2 December 2026; `truth-gate.lock.json` pins the paper hashes and is checked by the Truth gate workflow.
 
 Build: `lake exe cache get && lake build` (toolchain from `lean-toolchain`). The certificate is
 the artifact of the `Kernel certificate` GitHub Actions workflow.

@@ -25,4 +25,6 @@ import RangeAvoidance
 #print axioms SuccinctRangeAvoidance.NP_circuit_lower_bound_from_succinct_avoid
 #print axioms RangeAvoidance.Semantics.formal_claim_holds
 #print axioms RangeAvoidance.Semantics.paper_of_formal
+#print axioms RangeAvoidance.Semantics.formal_of_paper
 #print axioms RangeAvoidance.Semantics.intended_correspondence
+#print axioms RangeAvoidance.Semantics.paper_claim_holds
