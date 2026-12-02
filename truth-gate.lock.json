@@ -1,0 +1,52 @@
+{
+  "repo": "BenFrohman/CircuitLowerBoundsSurvey",
+  "lock_file": "RangeAvoidance/Semantics.lean",
+  "paper": {
+    "version": "1.0.1",
+    "zenodo_draft": "24730554",
+    "files": {
+      "paper/RangeAvoidanceSurvey.tex": "aadc4cd9b3ca1c7efbdc0b48ac5b00a32b2d19fe244bbef7bff10a5622b6a738",
+      "paper/RangeAvoidanceSurvey.pdf": "a5bb16383e414523aca647f57313c09ca8c795e14762ed583c403291392705c2"
+    }
+  },
+  "locked_statements": {
+    "Section 2, item 1": {
+      "quotes": [
+        "for every Avoid solver \\(A\\) and every \\(n\\ge 16\\), with",
+        "\\(s=\\lfloor 2^n/(2n)\\rfloor\\), there are an \\(m<2^n\\) (the proof takes \\(m=2(n-2)s\\)) and a surjective decoding of \\(\\{0,1\\}^m\\) onto the",
+        "circuits, and \\(A(G_n)\\) is the truth table of no size-\\(s\\) circuit"
+      ],
+      "paper_side": [
+        "RangeAvoidance.Semantics.paper_claim"
+      ],
+      "lean": [
+        "RangeAvoidanceReduction.S2E_circuit_lower_bound"
+      ]
+    },
+    "Section 2, item 2": {
+      "quotes": [
+        "circuits of size \\(n^k\\) inject into fewer than \\(2^n\\) bits for all large \\(n\\); and for every succinct Avoid",
+        "solver's output on the succinct generator is the truth table of no"
+      ],
+      "paper_side": [
+        "RangeAvoidance.Semantics.paper_claim"
+      ],
+      "lean": [
+        "SuccinctRangeAvoidance.poly_encoding_exists",
+        "SuccinctRangeAvoidance.NP_circuit_lower_bound_from_succinct_avoid"
+      ]
+    }
+  },
+  "correspondence_theorem": "RangeAvoidance.Semantics.intended_correspondence",
+  "not_claimed": [
+    "Section 1 (cited exposition of Chen-Hirahara-Ren and Li)",
+    "the circuit size poly(N) of G_n",
+    "the encoding bound m = O(s log s)",
+    "uniformity; the classes FS2P, S2E, NP, P/poly",
+    "any complexity-class separation"
+  ],
+  "toolchain": "leanprover/lean4:v4.26.0",
+  "approved": true,
+  "approved_by": "Benjamin Stanley Frohman (chat 2026-12-02 03:15 CT: 'Yes approve for your entire plan')",
+  "approved_on": "2026-12-02"
+}
