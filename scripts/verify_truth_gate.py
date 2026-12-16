@@ -6,8 +6,8 @@
 Checks: every locked paper file exists and hashes to its locked sha256, and that sha256 is named in
 the Semantics file; every locked quote occurs verbatim in the locked .tex source; every named Lean
 declaration exists; paper_claim and every paper-side definition block never mention a formal_*
-proposition; intended_correspondence is not closed by Iff.rfl or rfl. With --require-approved it
-also fails unless "approved" is true.
+proposition; intended_correspondence is not closed by Iff.rfl or rfl. With --require-locked it
+also fails unless "locked" is true.
 """
 import hashlib, json, re, sys
 from pathlib import Path
@@ -51,10 +51,10 @@ elif "Iff.rfl" in c.group(1) or re.fullmatch(r"\s*(by\s+)?(exact\s+)?rfl\s*", c.
     errors.append("intended_correspondence is closed by Iff.rfl or rfl")
 for e in errors:
     print("FAIL:", e)
-approved = lock.get("approved") is True
-print("truth gate status:", "APPROVED by " + str(lock.get("approved_by")) if approved else "UNAPPROVED")
+locked = lock.get("locked") is True
+print("truth gate status:", "LOCKED (" + str(lock.get("locked_on")) + ")" if locked else "NOT LOCKED")
 if errors:
     sys.exit(1)
-if "--require-approved" in sys.argv and not approved:
-    print("FAIL: lock is not approved"); sys.exit(1)
+if "--require-locked" in sys.argv and not locked:
+    print("FAIL: lock is not locked"); sys.exit(1)
 print("truth gate consistency: OK")
