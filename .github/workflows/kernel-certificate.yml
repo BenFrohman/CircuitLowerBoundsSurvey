@@ -3,7 +3,8 @@
 #
 # Kernel certificate: real `lake build` with this repository's lean-toolchain, lake-manifest.json
 # and the Mathlib cache. No step is masked. Uploads the full build log, the #print axioms output
-# and lake-manifest.json. Nothing in the certificate is hand-written.
+# and lake-manifest.json, the coverage of every tracked .lean file, and the external kernel
+# re-check (lean4checker) of every built module. Nothing in the certificate is hand-written.
 name: Kernel certificate
 
 on:
@@ -68,6 +69,56 @@ jobs:
           set -o pipefail
           lake env lean scripts/Axioms.lean 2>&1 | tee cert-out/axioms.raw.txt
           python3 scripts/check_axioms.py scripts/Axioms.lean cert-out/axioms.raw.txt | tee cert-out/axioms.txt
+      - name: List built modules (every tracked .lean file with a built .olean)
+        run: |
+          set -o pipefail
+          python3 scripts/list_built_modules.py cert-out/modules.txt | tee cert-out/modules-list.txt
+      - name: Coverage (every tracked .lean file is built, run by CI, or a verified excerpt)
+        run: |
+          set -o pipefail
+          python3 scripts/check_lean_coverage.py | tee cert-out/coverage.txt
+      - name: External kernel re-check of every module (leanchecker / lean4checker, one module per run)
+        # The stock checker treats its argument as a module-name prefix and replays every matching
+        # module in parallel, which runs out of memory on a root module that imports the whole
+        # library. We therefore run the checker's own source with the single change
+        # `target.isPrefixOf m` -> `target == m`, once per module, sequentially.
+        run: |
+          set -o pipefail
+          LEANBIN="$(dirname "$(elan which lean)")"
+          PREFIX="$(dirname "$LEANBIN")"
+          VER="$(sed 's/.*://' lean-toolchain | tr -d '[:space:]')"
+          if [ -f "$PREFIX/src/lean/LeanChecker.lean" ]; then
+            sed 's/target\.isPrefixOf m/target == m/' "$PREFIX/src/lean/LeanChecker.lean" > /tmp/LeanCheckerExact.lean
+            echo "checker: leanchecker source shipped with $VER (src/lean/LeanChecker.lean), prefix match -> exact match, run with lean --run" > cert-out/leanchecker.txt
+            # diff exits 1 when the patch changed the file; keep it inside `if` so bash -e and pipefail
+            # do not abort the step. A no-op patch fails the job.
+            if diff "$PREFIX/src/lean/LeanChecker.lean" /tmp/LeanCheckerExact.lean | sed 's/^/  patch: /' >> cert-out/leanchecker.txt; then
+              echo "FAIL: exact-match patch did not change /tmp/LeanCheckerExact.lean" | tee -a cert-out/leanchecker.txt
+              exit 1
+            fi
+            check() { lake env lean --run /tmp/LeanCheckerExact.lean -v "$1"; }
+          elif git ls-remote --exit-code --tags https://github.com/leanprover/lean4checker "refs/tags/$VER" >/dev/null; then
+            git clone -q --depth 1 --branch "$VER" https://github.com/leanprover/lean4checker /tmp/lean4checker
+            cp /tmp/lean4checker/Main.lean /tmp/Main.orig.lean
+            sed -i 's/target\.isPrefixOf m/target == m/' /tmp/lean4checker/Main.lean
+            (cd /tmp/lean4checker && lake build lean4checker)
+            echo "checker: lean4checker tag $VER ($(git -C /tmp/lean4checker rev-parse HEAD)), Main.lean prefix match -> exact match" > cert-out/leanchecker.txt
+            # diff exits 1 when the patch changed the file; keep it inside `if` so bash -e and pipefail
+            # do not abort the step. A no-op patch fails the job.
+            if diff /tmp/Main.orig.lean /tmp/lean4checker/Main.lean | sed 's/^/  patch: /' >> cert-out/leanchecker.txt; then
+              echo "FAIL: exact-match patch did not change /tmp/lean4checker/Main.lean" | tee -a cert-out/leanchecker.txt
+              exit 1
+            fi
+            check() { lake env /tmp/lean4checker/.lake/build/bin/lean4checker -v "$1"; }
+          else
+            echo "NOT RUN: toolchain $VER ships no leanchecker and lean4checker has no tag $VER" | tee cert-out/leanchecker.txt; exit 1
+          fi
+          while read -r m; do
+            [ -n "$m" ] || continue
+            if out=$(check "$m" 2>&1); then echo "$m: OK ($(echo "$out" | grep -c '^replaying') module replayed)"; else echo "$m: FAILED"; echo "$out" | tail -20; fi
+          done < cert-out/modules.txt | tee -a cert-out/leanchecker.txt
+          if grep -q ': FAILED$' cert-out/leanchecker.txt; then exit 1; fi
+          echo "RESULT: $(grep -c ': OK (' cert-out/leanchecker.txt) of $(grep -c . cert-out/modules.txt) modules replayed through the kernel, 0 failures" | tee -a cert-out/leanchecker.txt
       - name: Upload certificate files
         if: always()
         uses: actions/upload-artifact@v4
