@@ -7,12 +7,12 @@ import RangeAvoidance.Reduction
 /-!
 # RangeAvoidance.Semantics
 
-Semantics lock (Truth Gate) for Section 2 ("Lean 4 model of Section 1") of the paper, version 1.0.1:
+Semantics lock (Truth Gate) for Section 2 ("Lean 4 model of Section 1") of the paper, version 1.0.2:
 
 * `paper/RangeAvoidanceSurvey.tex`, sha256
-  `aadc4cd9b3ca1c7efbdc0b48ac5b00a32b2d19fe244bbef7bff10a5622b6a738`;
+  `98ab7d80848b653a014150b641bfda012f25a166add234fe1c0411f43caf2ecd`;
 * `paper/RangeAvoidanceSurvey.pdf`, sha256
-  `a5bb16383e414523aca647f57313c09ca8c795e14762ed583c403291392705c2`.
+  `081f216c6319dbf1c4808b5f1045214627ba755e5bbc9d2fcc140384fab58e88`.
 
 STATUS: APPROVED by Benjamin Stanley Frohman (chat 2026-12-02 03:15 CT: "Yes approve for your
 entire plan"); see `truth-gate.lock.json`. `paper_claim` is written from the English of the two
@@ -45,8 +45,8 @@ def formal_claim : Prop :=
 /-- Paper statement, transcribed directly from the English of Section 2. Truth tables are written
 out as `i ↦ eval C (inputEquiv n i)`, and `G_n` as `e ↦ truth table of the decoded circuit`.
 
-Source: `paper/RangeAvoidanceSurvey.tex` (version 1.0.1),
-sha256 `aadc4cd9b3ca1c7efbdc0b48ac5b00a32b2d19fe244bbef7bff10a5622b6a738`, Section 2:
+Source: `paper/RangeAvoidanceSurvey.tex` (version 1.0.2),
+sha256 `98ab7d80848b653a014150b641bfda012f25a166add234fe1c0411f43caf2ecd`, Section 2:
 
 > "for every Avoid solver \(A\) and every \(n\ge 16\), with \(s=\lfloor 2^n/(2n)\rfloor\), there are an
 > \(m<2^n\) (the proof takes \(m=2(n-2)s\)) and a surjective decoding of \(\{0,1\}^m\) onto the

@@ -4,7 +4,7 @@
 
 \title{Range Avoidance and Frontier Circuit Lower Bounds}
 \author{Benjamin Stanley Frohman\\ \small Independent Researcher, Texas, United States\\ \small ORCID 0009-0006-7068-3718}
-\date{Version 1.0.1, 2 December 2026 (Texas)}
+\date{Version 1.0.2, December 16, 2026 (Texas)}
 
 \sloppy
 \begin{document}
@@ -13,7 +13,7 @@
 \noindent
 Copyright (c) 2026 Benjamin Stanley Frohman.\\
 This paper is released under the Creative Commons Attribution 4.0 International License (CC~BY~4.0); the Lean code is released under the Apache License 2.0.\\
-DOI \href{https://doi.org/10.5281/zenodo.24730554}{10.5281/zenodo.24730554}.
+DOI \href{https://doi.org/10.5281/zenodo.25296386}{10.5281/zenodo.25296386}.
 
 \begin{abstract}
 We record the recent unconditional circuit lower bound
@@ -70,7 +70,7 @@ wires (inputs or gates); strings of length \(m\) are functions \(\mathrm{Fin}\,m
   circuits of size \(n^k\) such that the solver's output on the succinct generator is the truth table of no
   circuit of size \(n^k\).
 \end{itemize}
-The semantics lock \texttt{RangeAvoidance/Semantics.lean} transcribes these two items directly from the text above and proves \texttt{intended\_correspondence}, their equivalence with the three Lean theorems; the author approved this lock on 2 December 2026 (\texttt{truth-gate.lock.json}).
+The semantics lock \texttt{RangeAvoidance/Semantics.lean} transcribes these two items directly from the text above and proves \texttt{intended\_correspondence}, their equivalence with the three Lean theorems (\texttt{truth-gate.lock.json}).
 Not formalized: uniformity, the size \(\mathrm{poly}(N)\) of \(G_n\), the bound \(m=O(s\log s)\), the classes \(\mathrm{FS}_2\mathrm{P}\), \(\mathrm{S}_2\mathrm{E}\), \(\mathrm{NP}\) and
 \(\mathrm{P}/\mathrm{poly}\) (item~3 of Section~1 and Section~3), and the results of Korten, Chen--Hirahara--Ren and Li,
 which are cited. The model is a statement about every solver, of any complexity; it is not a
