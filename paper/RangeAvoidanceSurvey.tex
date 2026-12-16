@@ -50,9 +50,9 @@ for all sufficiently large \(n\). The same argument yields almost-everywhere low
 
 The finite combinatorial core of Section~1 is formalized in Lean~4 (v4.26.0, Mathlib v4.26.0) in
 \url{https://github.com/BenFrohman/CircuitLowerBoundsSurvey}, commit
-\texttt{8f955f812a8142cef697a56d4f00dfc9b0e466bf}. The official GitHub Actions run 46763236371 on
+\texttt{980eebf16817dbabe66fd2bc44f6dda11fe060c0}. The official GitHub Actions run 49865728649 on
 that commit builds the library with \texttt{lake build}, finds no \texttt{declaration uses sorry} in the
-full build log, and reports by \texttt{\#print axioms} that all 20 listed theorems depend only on
+full build log, and reports by \texttt{\#print axioms} that all 22 listed theorems depend only on
 \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
 In the model a circuit of size \(s\) on \(n\) inputs has \(s\) gates, each one of the 16 binary Boolean functions applied to two
