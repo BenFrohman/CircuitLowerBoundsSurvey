@@ -46,11 +46,11 @@
     "any complexity-class separation"
   ],
   "toolchain": "leanprover/lean4:v4.26.0",
-  "approved": true,
-  "approved_by": "Benjamin Stanley Frohman (chat 2026-12-02 03:15 CT: 'Yes approve for your entire plan')",
-  "approved_on": "2026-12-02",
+  "locked": true,
+  "locked_by": "Benjamin Stanley Frohman",
+  "locked_on": "2026-12-02",
   "repin": {
-    "status": "APPROVED UNDER STANDING RULE OF 2026-12-15",
+    "status": "RE-PINNED UNDER STANDING RULE OF 2026-12-15",
     "date": "2026-12-16",
     "scope": "Paper provenance only: paper tex/pdf sha256, paper version and Zenodo record id. No locked quote, paper_claim, statement or theorem changed.",
     "previous": {
@@ -68,7 +68,6 @@
         "paper/RangeAvoidanceSurvey.tex": "cf83bc7d1501054b19ee2b3a64b502a264bbb5dd9c309001f4e8771e6d671026",
         "paper/RangeAvoidanceSurvey.pdf": "d976d48200d3fceb601e2d3a19ee8d9f1e30de3caffaa92fb5f4867eccf2fb9a"
       }
-    },
-    "note": "Re-pin of the lock to the corrected new-version paper (date, DOI, version label and removal of author-approval wording only). Recorded under the standing rule of 2026-12-15. The earlier transcription approval fields are unchanged."
+    }
   }
 }

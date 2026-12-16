@@ -14,8 +14,7 @@ Semantics lock (Truth Gate) for Section 2 ("Lean 4 model of Section 1") of the p
 * `paper/RangeAvoidanceSurvey.pdf`, sha256
   `d976d48200d3fceb601e2d3a19ee8d9f1e30de3caffaa92fb5f4867eccf2fb9a`.
 
-STATUS: APPROVED by Benjamin Stanley Frohman (chat 2026-12-02 03:15 CT: "Yes approve for your
-entire plan"); see `truth-gate.lock.json`. `paper_claim` is written from the English of the two
+STATUS: LOCKED (2026-12-02); see `truth-gate.lock.json`. `paper_claim` is written from the English of the two
 items of Section 2, using only the model notions the paper defines there (circuits of size `s` on
 `n` inputs, strings `Fin m → Bool`, Avoid solvers); it never mentions `formal_claim`. Section 1 is
 cited exposition and is not locked: the size `poly(N)` of `G_n`, the bound `m = O(s log s)` and

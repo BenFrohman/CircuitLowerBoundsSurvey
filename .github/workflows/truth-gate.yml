@@ -11,5 +11,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify truth-gate.lock.json (approved lock required)
-        run: python3 scripts/verify_truth_gate.py --require-approved
+      - name: Verify truth-gate.lock.json (locked lock required)
+        run: python3 scripts/verify_truth_gate.py --require-locked
