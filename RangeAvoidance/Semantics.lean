@@ -10,9 +10,9 @@ import RangeAvoidance.Reduction
 Semantics lock (Truth Gate) for Section 2 ("Lean 4 model of Section 1") of the paper, version 1.0.2:
 
 * `paper/RangeAvoidanceSurvey.tex`, sha256
-  `98ab7d80848b653a014150b641bfda012f25a166add234fe1c0411f43caf2ecd`;
+  `cf83bc7d1501054b19ee2b3a64b502a264bbb5dd9c309001f4e8771e6d671026`;
 * `paper/RangeAvoidanceSurvey.pdf`, sha256
-  `081f216c6319dbf1c4808b5f1045214627ba755e5bbc9d2fcc140384fab58e88`.
+  `d976d48200d3fceb601e2d3a19ee8d9f1e30de3caffaa92fb5f4867eccf2fb9a`.
 
 STATUS: APPROVED by Benjamin Stanley Frohman (chat 2026-12-02 03:15 CT: "Yes approve for your
 entire plan"); see `truth-gate.lock.json`. `paper_claim` is written from the English of the two
@@ -46,7 +46,7 @@ def formal_claim : Prop :=
 out as `i ↦ eval C (inputEquiv n i)`, and `G_n` as `e ↦ truth table of the decoded circuit`.
 
 Source: `paper/RangeAvoidanceSurvey.tex` (version 1.0.2),
-sha256 `98ab7d80848b653a014150b641bfda012f25a166add234fe1c0411f43caf2ecd`, Section 2:
+sha256 `cf83bc7d1501054b19ee2b3a64b502a264bbb5dd9c309001f4e8771e6d671026`, Section 2:
 
 > "for every Avoid solver \(A\) and every \(n\ge 16\), with \(s=\lfloor 2^n/(2n)\rfloor\), there are an
 > \(m<2^n\) (the proof takes \(m=2(n-2)s\)) and a surjective decoding of \(\{0,1\}^m\) onto the
