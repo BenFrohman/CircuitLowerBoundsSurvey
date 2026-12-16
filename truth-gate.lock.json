@@ -2,11 +2,11 @@
   "repo": "BenFrohman/CircuitLowerBoundsSurvey",
   "lock_file": "RangeAvoidance/Semantics.lean",
   "paper": {
-    "version": "1.0.1",
-    "zenodo_draft": "24730554",
+    "version": "1.0.2",
+    "zenodo_draft": "25296386",
     "files": {
-      "paper/RangeAvoidanceSurvey.tex": "aadc4cd9b3ca1c7efbdc0b48ac5b00a32b2d19fe244bbef7bff10a5622b6a738",
-      "paper/RangeAvoidanceSurvey.pdf": "a5bb16383e414523aca647f57313c09ca8c795e14762ed583c403291392705c2"
+      "paper/RangeAvoidanceSurvey.tex": "98ab7d80848b653a014150b641bfda012f25a166add234fe1c0411f43caf2ecd",
+      "paper/RangeAvoidanceSurvey.pdf": "081f216c6319dbf1c4808b5f1045214627ba755e5bbc9d2fcc140384fab58e88"
     }
   },
   "locked_statements": {
@@ -48,5 +48,27 @@
   "toolchain": "leanprover/lean4:v4.26.0",
   "approved": true,
   "approved_by": "Benjamin Stanley Frohman (chat 2026-12-02 03:15 CT: 'Yes approve for your entire plan')",
-  "approved_on": "2026-12-02"
+  "approved_on": "2026-12-02",
+  "repin": {
+    "status": "APPROVED UNDER STANDING RULE OF 2026-12-15",
+    "date": "2026-12-16",
+    "scope": "Paper provenance only: paper tex/pdf sha256, paper version and Zenodo record id. No locked quote, paper_claim, statement or theorem changed.",
+    "previous": {
+      "version": "1.0.1",
+      "zenodo_record": "24730554",
+      "files": {
+        "paper/RangeAvoidanceSurvey.tex": "aadc4cd9b3ca1c7efbdc0b48ac5b00a32b2d19fe244bbef7bff10a5622b6a738",
+        "paper/RangeAvoidanceSurvey.pdf": "a5bb16383e414523aca647f57313c09ca8c795e14762ed583c403291392705c2"
+      }
+    },
+    "new": {
+      "version": "1.0.2",
+      "zenodo_record": "25296386",
+      "files": {
+        "paper/RangeAvoidanceSurvey.tex": "98ab7d80848b653a014150b641bfda012f25a166add234fe1c0411f43caf2ecd",
+        "paper/RangeAvoidanceSurvey.pdf": "081f216c6319dbf1c4808b5f1045214627ba755e5bbc9d2fcc140384fab58e88"
+      }
+    },
+    "note": "Re-pin of the lock to the corrected new-version paper (date, DOI, version label and removal of author-approval wording only). Recorded under the standing rule of 2026-12-15. The earlier transcription approval fields are unchanged."
+  }
 }
