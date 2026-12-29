@@ -151,3 +151,77 @@ jobs:
         with:
           name: kernel-certificate
           path: cert-out/
+
+  independent-kernel-lean4lean:
+    name: Independent kernel (lean4lean)
+    needs: kernel-certificate
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      L4L_MODE: fresh-only
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Get Mathlib cache (never rebuilds Mathlib from source)
+        run: |
+          if grep -q '"name": *"mathlib"' lake-manifest.json 2>/dev/null; then
+            lake exe cache get
+          else
+            echo "no mathlib dependency"
+          fi
+
+      - name: lake build
+        run: |
+          set -o pipefail
+          lake build
+
+      - name: Build lean4lean pinned to the commit matching this toolchain
+        run: |
+          set -o pipefail
+          # Last digama0/lean4lean commit on each Lean toolchain (unmodified upstream).
+          case "$(tr -d '[:space:]' < lean-toolchain)" in
+            leanprover/lean4:v4.16.0)     L4L_SHA=1574d0a43ab730ab25df14e3ef926d51c91383d5 ;;
+            leanprover/lean4:v4.23.0)     L4L_SHA=4faf51403bc4cb35cf6666d91fc9c938ae46d3aa ;;
+            leanprover/lean4:v4.26.0)     L4L_SHA=f37aeabb8cc0f0bfd9aca9744167a608235f3a6a ;;
+            leanprover/lean4:v4.27.0-rc1) L4L_SHA=a52c906753527bbf7af784a810e574c35cdfcdac ;;
+            leanprover/lean4:v4.29.0)     L4L_SHA=3dc52e0cd8a218e09de9ead031f52a2675734fe7 ;;
+            leanprover/lean4:v4.30.0)     L4L_SHA=6ff169050a687a4155ab1c80e03cfdc81a31e088 ;;
+            leanprover/lean4:v4.31.0)     L4L_SHA=ef849dfbd94ab5a6f3ad2793a57b8a1cbe19d923 ;;
+            leanprover/lean4:v4.32.2)     L4L_SHA=408edad8930c1d9d974f93fcbe4a304a174b2b6f ;;
+            leanprover/lean4:v4.33.0)     L4L_SHA=8a3735aa0b6674445a04ec48a75fdbdd3343020a ;;
+            leanprover/lean4:v4.34.0)     L4L_SHA=0985461090fdbfc0d69aaf3454bbf9fc25679431 ;;
+            leanprover/lean4:v4.35.0)     L4L_SHA=b3ad4b39d94526395d2f39682208c7bd6fb0c1f3 ;;
+            leanprover/lean4:v4.36.0)     L4L_SHA=d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436 ;;
+            *) echo "FAIL: no lean4lean pin for $(cat lean-toolchain)"; exit 1 ;;
+          esac
+          rm -rf /tmp/lean4lean
+          git clone -q https://github.com/digama0/lean4lean /tmp/lean4lean
+          git -C /tmp/lean4lean checkout -q "$L4L_SHA"
+          test "$(git -C /tmp/lean4lean rev-parse HEAD)" = "$L4L_SHA"
+          (cd /tmp/lean4lean && lake build lean4lean)
+          echo "L4L=/tmp/lean4lean/.lake/build/bin/lean4lean" >> "$GITHUB_ENV"
+          echo "L4L_SRC=/tmp/lean4lean" >> "$GITHUB_ENV"
+
+      - name: Independent kernel (lean4lean) replay and coverage gate
+        run: |
+          set -o pipefail
+          mkdir -p cert-out
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -v bash scripts/lean4lean_stage.sh 2> cert-out/lean4lean-time.txt || { cat cert-out/lean4lean-time.txt; exit 1; }
+            grep -E 'Elapsed|Maximum resident|Exit status' cert-out/lean4lean-time.txt
+          else
+            bash scripts/lean4lean_stage.sh
+          fi
+
+      - name: Upload lean4lean certificate files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-certificate-lean4lean
+          path: cert-out/
